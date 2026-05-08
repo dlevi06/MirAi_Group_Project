@@ -1,0 +1,6563 @@
+Tokyo:
+============
+Tokyo_F1_R:
+---------------------------------------------------
+Building configuration...
+
+Current configuration : 3099 bytes
+!
+version 15.4
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Tokyo_F1_R
+!
+!
+!
+enable secret 5 $1$mERr$/8yZPiEayh6fQ.ftlW9ZP0
+!
+!
+!
+!
+!
+!
+no ip cef
+no ipv6 cef
+!
+!
+!
+username Admin secret 5 $1$mERr$DIXouPDgAvz0TpUjDuNJ/1
+!
+!
+crypto isakmp policy 10
+ encr aes 256
+ authentication pre-share
+ group 5
+!
+crypto isakmp key O2Y4DAIvT0GS address 172.16.0.17
+crypto isakmp key oFNO083QxoM1 address 172.16.0.33
+!
+!
+!
+crypto ipsec transform-set VPNSET esp-aes 256 esp-sha-hmac
+!
+crypto map TOKYO_MAP 10 ipsec-isakmp 
+ set peer 172.16.0.17
+ set transform-set VPNSET 
+ match address 101
+!
+crypto map TOKYO_MAP 20 ipsec-isakmp 
+ set peer 172.16.0.33
+ set transform-set VPNSET 
+ match address 102
+!
+!
+!
+!
+!
+!
+ip domain-name MirAI.jp
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface Tunnel10
+ ip address 10.100.1.1 255.255.255.252
+ mtu 1476
+ tunnel source GigabitEthernet0/0/2
+ tunnel destination 172.16.0.33
+!
+!
+interface Tunnel20
+ ip address 10.100.2.1 255.255.255.252
+ mtu 1476
+ tunnel source GigabitEthernet0/0/2
+ tunnel destination 172.16.0.17
+!
+!
+interface GigabitEthernet0/0/0
+ description Link_to_Tokyo_F2
+ media-type sfp
+ ip address 200.200.1.1 255.255.255.252
+!
+interface GigabitEthernet0/0/1
+ description Link_to_ASA_Inside
+ ip address 192.168.0.2 255.255.255.248
+ ip nat inside
+ duplex auto
+ speed auto
+ standby 1 ip 192.168.0.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/2
+ description Internet_WAN
+ ip address 172.16.0.1 255.255.255.240
+ ip nat outside
+ crypto map TOKYO_MAP
+!
+interface Serial0/1/0
+ description Link_to_Osaka_F1
+ ip address 200.200.1.21 255.255.255.252
+ clock rate 2000000
+!
+interface Serial0/1/1
+ no ip address
+ clock rate 2000000
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 1.1.1.1
+ log-adjacency-changes
+ network 200.200.1.0 0.0.0.3 area 0
+ network 200.200.1.20 0.0.0.3 area 0
+ network 192.168.0.0 0.0.0.7 area 0
+ network 10.100.1.0 0.0.0.3 area 0
+ network 10.100.2.0 0.0.0.3 area 0
+ default-information originate
+!
+ip nat inside source list 1 interface GigabitEthernet0/0/2 overload
+ip classless
+ip route 0.0.0.0 0.0.0.0 172.16.0.2 
+ip route 10.10.0.0 255.255.0.0 192.168.0.4 
+!
+ip flow-export version 9
+!
+!
+access-list 1 permit 192.168.0.0 0.0.0.7
+access-list 101 permit gre host 172.16.0.1 host 172.16.0.17
+access-list 102 permit gre host 172.16.0.1 host 172.16.0.33
+access-list 110 permit gre host 172.16.0.1 host 172.16.0.17
+access-list 110 permit gre host 172.16.0.1 host 172.16.0.33
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+line con 0
+ password 7 08111A464C4B22114B3538077E
+ logging synchronous
+ login local
+!
+line aux 0
+!
+line vty 0 4
+ password 7 080C194C434E3D144148201472
+ login local
+ transport input ssh
+!
+!
+!
+end
+
+Tokyo_F2_R:
+--------------------------------------------------
+Building configuration...
+
+Current configuration : 1752 bytes
+!
+version 15.4
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Tokyo_F2_R
+!
+!
+!
+enable secret 5 $1$mERr$TO9aYuwwGVrKPXi6mIHUs.
+!
+!
+!
+!
+!
+!
+no ip cef
+no ipv6 cef
+!
+!
+!
+username Admin secret 5 $1$mERr$8bu1gpJ.wG5xmjG60CsXs/
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip domain-name MirAI.jp
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0/0
+ description Link_to_Tokyo_F1
+ media-type sfp
+ ip address 200.200.1.2 255.255.255.252
+!
+interface GigabitEthernet0/0/1
+ description Link_to_ASA_Inside
+ ip address 192.168.0.10 255.255.255.248
+ duplex auto
+ speed auto
+ standby 1 ip 192.168.0.1
+ standby 1 priority 120
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/2
+ no ip address
+ shutdown
+!
+interface Serial0/1/0
+ description Link_to_Nagoya_F1
+ ip address 200.200.1.5 255.255.255.252
+!
+interface Serial0/1/1
+ no ip address
+ clock rate 2000000
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 1.1.1.2
+ log-adjacency-changes
+ network 200.200.1.0 0.0.0.3 area 0
+ network 200.200.1.4 0.0.0.3 area 0
+ network 192.168.0.8 0.0.0.7 area 0
+ default-information originate
+!
+ip classless
+!
+ip flow-export version 9
+!
+!
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+line con 0
+ password 7 08151A464C4B22114B353B1D7E
+ logging synchronous
+ login local
+!
+line aux 0
+!
+line vty 0 4
+ password 7 080D144C434D3D14414827147D
+ login local
+ transport input ssh
+!
+!
+!
+end
+
+
+Tokyo_F1_ASA:
+--------------------------------------------------
+ASA Version 9.6(1)
+!
+hostname TokyoF1ASA
+domain-name MirAI.jp
+enable password fdmcZ5XdsVxcvmFv encrypted
+names
+!
+interface GigabitEthernet1/1
+ description Link_to_Tokyo_F1_Outside
+ nameif outside
+ security-level 0
+ ip address 192.168.0.4 255.255.255.248
+!
+interface GigabitEthernet1/2
+ description Link_to_Tokyo_F1_Inside
+ nameif inside
+ security-level 100
+ ip address 10.10.254.2 255.255.255.252
+!
+interface GigabitEthernet1/3
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/4
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/5
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/6
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/7
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/8
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface Management1/1
+ management-only
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+object network obj-NAGOYA-INTERNAL
+ subnet 10.20.0.0 255.255.0.0
+object network obj-OSAKA-INTERNAL
+ subnet 10.30.0.0 255.255.0.0
+object network obj-TOKYO-INTERNAL
+ subnet 10.10.0.0 255.255.0.0
+!
+route outside 0.0.0.0 0.0.0.0 192.168.0.1 1
+route inside 10.10.0.0 255.255.0.0 10.10.254.1 1
+!
+access-list ACCESS extended permit icmp any any
+access-list ACCESS extended permit tcp any any eq www
+access-list ACCESS extended permit tcp any any eq 443
+access-list ACCESS extended permit tcp any any eq domain
+access-list ACCESS extended permit udp any any eq domain
+!
+!
+access-group ACCESS in interface outside
+!
+username Admin password wv2G8sqWjEtFLdO/ encrypted
+!
+class-map inspection_default
+ match default-inspection-traffic
+!
+policy-map type inspect dns preset_dns_map
+ parameters
+  message-length maximum 512
+policy-map global_policy
+ class inspection_default
+  inspect dns preset_dns_map
+  inspect ftp 
+  inspect icmp 
+  inspect tftp 
+!
+service-policy global_policy global
+!
+telnet timeout 5
+ssh 0.0.0.0 0.0.0.0 inside
+ssh timeout 30
+!
+!
+!
+!
+router ospf 1
+ log-adjacency-changes
+ redistribute static 
+ network 192.168.0.0 255.255.255.248 area 0
+ default-information originate
+!
+
+
+Tokyo_F2_ASA:
+--------------------------------------------------
+ASA Version 9.6(1)
+!
+hostname TokyoF2ASA
+domain-name MirAI.jp
+enable password .ZdMsrW3/UvZtW2k encrypted
+names
+!
+interface GigabitEthernet1/1
+ description Link_to_Tokyo_F2_Outside
+ nameif outside
+ security-level 0
+ ip address 192.168.0.12 255.255.255.248
+!
+interface GigabitEthernet1/2
+ description Link_to_Tokyo_F2_Inside
+ nameif inside
+ security-level 100
+ ip address 10.10.254.6 255.255.255.252
+!
+interface GigabitEthernet1/3
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/4
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/5
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/6
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/7
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/8
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface Management1/1
+ management-only
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+object network obj-NAGOYA-INTERNAL
+ subnet 10.20.0.0 255.255.0.0
+object network obj-OSAKA-INTERNAL
+ subnet 10.30.0.0 255.255.0.0
+object network obj-TOKYO-INTERNAL
+ subnet 10.10.0.0 255.255.0.0
+!
+route inside 10.10.0.0 255.255.0.0 10.10.254.5 1
+!
+access-list ACCESS extended permit icmp any any
+access-list ACCESS extended permit tcp any any eq www
+access-list ACCESS extended permit tcp any any eq 443
+access-list ACCESS extended permit tcp any any eq domain
+access-list ACCESS extended permit udp any any eq domain
+!
+!
+access-group ACCESS in interface outside
+!
+username Admin password kCExJkvP.b.A8siy encrypted
+!
+class-map inspection_default
+ match default-inspection-traffic
+!
+policy-map type inspect dns preset_dns_map
+ parameters
+  message-length maximum 512
+policy-map global_policy
+ class inspection_default
+  inspect dns preset_dns_map
+  inspect ftp 
+  inspect icmp 
+  inspect tftp 
+!
+service-policy global_policy global
+!
+telnet timeout 5
+ssh 0.0.0.0 0.0.0.0 inside
+ssh timeout 30
+!
+!
+!
+!
+router ospf 1
+ log-adjacency-changes
+ redistribute static 
+ network 192.168.0.8 255.255.255.248 area 0
+ default-information originate
+!
+
+Tokyo_F1_MSW:
+----------------------------------------------------
+Building configuration...
+
+Current configuration : 5430 bytes
+!
+version 12.2(37)SE1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Tokyo_F1_MSW
+!
+!
+no profinet
+!
+!
+!
+!
+!
+ip routing
+!
+!
+!
+!
+username Admin secret 5 $1$mERr$Xxjt6.YJgblcWchWUVmYy0
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip domain-name MirAI.jp
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 1 priority 4096
+!
+!
+!
+!
+!
+!
+interface Port-channel1
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/1
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/2
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/3
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/4
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ no switchport
+ ip address 10.10.254.1 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ switchport access vlan 100
+ switchport trunk encapsulation dot1q
+ switchport mode access
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan10
+ mac-address 0001.963d.4d01
+ ip address 10.10.10.1 255.255.255.0
+!
+interface Vlan15
+ mac-address 0001.963d.4d02
+ ip address 10.10.15.1 255.255.255.0
+ ip helper-address 10.10.10.254
+!
+interface Vlan20
+ mac-address 0001.963d.4d03
+ ip address 10.10.20.1 255.255.255.0
+!
+interface Vlan30
+ mac-address 0001.963d.4d04
+ ip address 10.10.30.1 255.255.255.0
+ ip helper-address 10.10.10.254
+!
+interface Vlan40
+ mac-address 0001.963d.4d05
+ ip address 10.10.40.1 255.255.255.0
+!
+interface Vlan70
+ mac-address 0001.963d.4d06
+ ip address 10.10.70.1 255.255.255.0
+!
+interface Vlan75
+ mac-address 0001.963d.4d07
+ ip address 10.10.75.1 255.255.255.0
+ ip helper-address 10.10.10.254
+!
+interface Vlan80
+ mac-address 0001.963d.4d08
+ ip address 10.10.80.1 255.255.255.0
+!
+interface Vlan99
+ mac-address 0001.963d.4d09
+ ip address 10.10.99.1 255.255.255.0
+!
+interface Vlan100
+ mac-address 0001.963d.4d0a
+ ip address 10.10.100.1 255.255.255.0
+ ip helper-address 10.10.10.254
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 10.10.254.2 
+!
+ip flow-export version 9
+!
+!
+ip access-list extended GUEST_RESTRICT
+ permit udp any host 1.1.1.1 eq domain
+ permit tcp any host 1.1.1.1 eq www
+ permit tcp any host 1.1.1.1 eq 443
+ permit ip any host 8.8.8.8
+ deny ip any 10.0.0.0 0.255.255.255
+ permit ip any any
+ip access-list extended INTERNAL_SRV_PROTECT
+ permit udp any host 10.10.10.254 eq domain
+ permit udp any host 10.10.10.254 eq bootps
+ permit udp any host 10.10.10.254 eq bootpc
+ deny ip any host 10.10.10.254
+ permit ip any any
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+!
+line con 0
+ password 7 08031E404C4F280F4B352F1279
+ logging synchronous
+ login local
+!
+line aux 0
+!
+line vty 0 4
+ password 7 08091B494F4D21114341260F72
+ login local
+ transport input ssh
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+15   IoT                              active    
+20   Admin                            active    
+30   Office                           active    
+40   Printers                         active    
+70   Ai_Clusters                      active    
+75   DevOps                           active    
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/5, Fa0/6, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/10, Fa0/11, Fa0/12
+                                                Fa0/13, Fa0/14, Fa0/15, Fa0/16
+                                                Fa0/17, Fa0/18, Fa0/19, Fa0/20
+                                                Fa0/21
+100  Guest                            active    Gig0/2
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active
+
+Tokyo_F2_MSW:
+--------------------------------------------------
+Building configuration...
+
+Current configuration : 5415 bytes
+!
+version 12.2(37)SE1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Tokyo_F2_MSW
+!
+!
+no profinet
+enable secret 5 $1$mERr$GuCXwWcXQ24GW9zf.zlOl1
+!
+!
+!
+!
+!
+ip routing
+!
+!
+!
+!
+username Admin secret 5 $1$mERr$lTFNIAaida.AVYWOn4H9s1
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip domain-name MirAI.jp
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 1 priority 4096
+!
+!
+!
+!
+!
+!
+interface Port-channel1
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/1
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/2
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/3
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/4
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ no switchport
+ ip address 10.10.254.5 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan10
+ mac-address 0009.7ca6.0401
+ ip address 10.10.10.2 255.255.255.0
+!
+interface Vlan15
+ mac-address 0009.7ca6.0402
+ ip address 10.10.15.2 255.255.255.0
+ ip helper-address 10.10.10.254
+!
+interface Vlan20
+ mac-address 0009.7ca6.0403
+ ip address 10.10.20.2 255.255.255.0
+!
+interface Vlan30
+ mac-address 0009.7ca6.0404
+ ip address 10.10.30.2 255.255.255.0
+ ip helper-address 10.10.10.254
+!
+interface Vlan40
+ mac-address 0009.7ca6.0405
+ ip address 10.10.40.2 255.255.255.0
+!
+interface Vlan70
+ mac-address 0009.7ca6.0406
+ ip address 10.10.70.2 255.255.255.0
+!
+interface Vlan75
+ mac-address 0009.7ca6.0407
+ ip address 10.10.75.2 255.255.255.0
+ ip helper-address 10.10.10.254
+!
+interface Vlan80
+ mac-address 0009.7ca6.0408
+ ip address 10.10.80.2 255.255.255.0
+!
+interface Vlan99
+ mac-address 0009.7ca6.0409
+ ip address 10.10.99.2 255.255.255.0
+!
+interface Vlan100
+ mac-address 0009.7ca6.040a
+ ip address 10.10.100.2 255.255.255.0
+ ip helper-address 10.10.10.254
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 10.10.254.6 
+!
+ip flow-export version 9
+!
+!
+ip access-list extended GUEST_RESTRICT
+ permit udp any host 1.1.1.1 eq domain
+ permit tcp any host 1.1.1.1 eq www
+ permit tcp any host 1.1.1.1 eq 443
+ permit ip any host 8.8.8.8
+ deny ip any 10.0.0.0 0.255.255.255
+ permit ip any any
+ip access-list extended INTERNAL_SRV_PROTECT
+ permit udp any host 10.10.10.254 eq domain
+ permit udp any host 10.10.10.254 eq bootps
+ permit udp any host 10.10.10.254 eq bootpc
+ deny ip any host 10.10.10.254
+ permit ip any any
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+!
+line con 0
+ password 7 0813145A4C4C220E403524077C
+ logging synchronous
+ login local
+!
+line aux 0
+!
+line vty 0 4
+ password 7 080A1F484F403D13464136097B
+ login local
+ transport input ssh
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+15   IoT                              active    
+20   Admin                            active    
+30   Office                           active    
+40   Printers                         active    
+70   Ai_Clusters                      active    
+75   DevOps                           active    
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/5, Fa0/6, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/10, Fa0/11, Fa0/12
+                                                Fa0/13, Fa0/14, Fa0/15, Fa0/16
+                                                Fa0/17, Fa0/18, Fa0/19, Fa0/20
+                                                Fa0/21, Fa0/22, Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active 
+
+Tokyo_F1_SW1
+----------------------------------------------------
+Building configuration...
+
+Current configuration : 4108 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Tokyo_F1_SW1
+!
+enable secret 5 $1$mERr$vXxUL1zF3V77S/WniNOy/1
+!
+!
+!
+ip domain-name MirAI.jp
+!
+username Admin secret 5 $1$mERr$sPdzcL17OFK8DUUMmjPNB.
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0010.11E3.7A17
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/2
+ switchport access vlan 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00D0.D3C7.B452
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ switchport access vlan 40
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0060.5C21.1744
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.10.99.3 255.255.255.0
+!
+ip default-gateway 10.10.99.1
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+line con 0
+ password 7 08031E584D4F2F074B4E381C7B
+ logging synchronous
+ login local
+!
+line vty 0 4
+ password 7 080C18454F4E290E40483E5C2C
+ login local
+ transport input ssh
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+15   IoT                              active    
+20   Admin                            active    
+30   Office                           active    Fa0/1, Fa0/2
+40   Printers                         active    Fa0/3
+70   Ai_Clusters                      active    
+75   DevOps                           active    
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/4, Fa0/5, Fa0/6, Fa0/7
+                                                Fa0/8, Fa0/9, Fa0/10, Fa0/11
+                                                Fa0/12, Fa0/13, Fa0/14, Fa0/15
+                                                Fa0/16, Fa0/17, Fa0/18, Fa0/19
+                                                Fa0/20, Fa0/21, Fa0/22, Gig0/1
+                                                Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active  
+
+Tokyo_F1_SW2:
+---------------------------------------------------
+Building configuration...
+
+Current configuration : 4103 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Tokyo_F1_SW2
+!
+enable secret 5 $1$mERr$L1/bIGiiTOrQlD8708OuX/
+!
+!
+!
+ip domain-name MirAI.jp
+!
+username Admin secret 5 $1$mERr$zePUschzOmmwVE0DzKBf80
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 75
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 000D.BDAD.0EBD
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/2
+ switchport access vlan 75
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0001.C984.DB0E
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ switchport access vlan 40
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0030.A3D5.28BC
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.10.99.4 255.255.255.0
+!
+ip default-gateway 10.10.99.1
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+line con 0
+ password 7 08131A59484D22034041270673
+ logging synchronous
+ login local
+!
+line vty 0 4
+ password 7 0809145D4C4A21144735340E7B
+ login local
+ transport input ssh
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+15   IoT                              active    
+20   Admin                            active    
+30   Office                           active    
+40   Printers                         active    Fa0/3
+70   Ai_Clusters                      active    
+75   DevOps                           active    Fa0/1, Fa0/2
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/4, Fa0/5, Fa0/6, Fa0/7
+                                                Fa0/8, Fa0/9, Fa0/10, Fa0/11
+                                                Fa0/12, Fa0/13, Fa0/14, Fa0/15
+                                                Fa0/16, Fa0/17, Fa0/18, Fa0/19
+                                                Fa0/20, Fa0/21, Gig0/1, Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active  
+
+Tokyo_F1_SW3:
+-------------------------------------------------------------
+Building configuration...
+
+Current configuration : 4628 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Tokyo_F1_SW3
+!
+enable secret 5 $1$mERr$NHTi0nlal.5EBpX7IWcuB/
+!
+!
+!
+ip domain-name MirAI.jp
+!
+username Admin secret 5 $1$mERr$XdkiXCv3PkWcxCWVLNxL41
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 70
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0001.C9E0.6D24
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/2
+ switchport access vlan 70
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00E0.A383.B617
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ switchport access vlan 40
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0005.5ECA.570B
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/4
+ switchport access vlan 70
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00E0.F946.02A0
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/5
+ switchport access vlan 70
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0030.F28E.1137
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/23
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.10.99.5 255.255.255.0
+!
+ip default-gateway 10.10.99.1
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+line con 0
+ password 7 08151A4C4D4B2D07464E261273
+ logging synchronous
+ login local
+!
+line vty 0 4
+ password 7 081015434F4C2E0D41482A1C7D
+ login local
+ transport input ssh
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+15   IoT                              active    
+20   Admin                            active    
+30   Office                           active    
+40   Printers                         active    Fa0/3
+70   Ai_Clusters                      active    Fa0/1, Fa0/2, Fa0/4, Fa0/5
+75   DevOps                           active    
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/6, Fa0/7, Fa0/8, Fa0/9
+                                                Fa0/10, Fa0/11, Fa0/12, Fa0/13
+                                                Fa0/14, Fa0/15, Fa0/16, Fa0/17
+                                                Fa0/18, Fa0/19, Fa0/20, Fa0/21
+                                                Fa0/23, Gig0/1, Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active    
+
+Tokyo_F2_SW1:
+------------------------------------------------
+Building configuration...
+
+Current configuration : 4888 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Tokyo_F2_SW1
+!
+enable secret 5 $1$mERr$JjMNufRLGZarXYxPPqdhb1
+!
+!
+!
+ip domain-name MirAI.jp
+!
+username Admin secret 5 $1$mERr$IP89shkJwd7O9IRbGvOMp/
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 10
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0004.9A25.5E44
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/2
+ switchport access vlan 10
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0010.11E8.AEA3
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ switchport access vlan 20
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00E0.F9C2.0438
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/21
+ switchport access vlan 15
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0005.5E45.33DA
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/22
+ switchport access vlan 15
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 000C.CFE6.BA60
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/23
+ switchport access vlan 15
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0002.1607.3CBB
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.10.99.6 255.255.255.0
+!
+ip default-gateway 10.10.99.2
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+line con 0
+ password 7 08171A464A4B220E4B4138077E
+ logging synchronous
+ login local
+!
+line vty 0 4
+ password 7 080319484C4E3D134135221472
+ login local
+ transport input ssh
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    Fa0/1, Fa0/2
+15   IoT                              active    Fa0/21, Fa0/22, Fa0/23
+20   Admin                            active    Fa0/3
+30   Office                           active    
+40   Printers                         active    
+70   Ai_Clusters                      active    
+75   DevOps                           active    
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/4, Fa0/5, Fa0/6, Fa0/7
+                                                Fa0/8, Fa0/9, Fa0/10, Fa0/11
+                                                Fa0/12, Fa0/13, Fa0/14, Fa0/15
+                                                Fa0/16, Fa0/17, Fa0/18, Fa0/19
+                                                Gig0/1, Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active 
+
+Tokyo_F2_SW2:
+-----------------------------------------------------
+Building configuration...
+
+Current configuration : 3848 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Tokyo_F2_SW2
+!
+enable secret 5 $1$mERr$IWx9hwWmw8Q82b820Rr3a0
+!
+!
+!
+ip domain-name MirAI.jp
+!
+username Admin secret 5 $1$mERr$HnmLKHs2Phvu7DpoUupEU1
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 80
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00D0.FFD9.A506
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/2
+ switchport access vlan 40
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0090.2143.638A
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/23
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.10.99.7 255.255.255.0
+!
+ip default-gateway 10.10.99.2
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+line con 0
+ password 7 08091E49484F27044635351E72
+ logging synchronous
+ login local
+!
+line vty 0 4
+ password 7 08151B4D294029074348220279
+ login local
+ transport input ssh
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+15   IoT                              active    
+20   Admin                            active    
+30   Office                           active    
+40   Printers                         active    Fa0/2
+70   Ai_Clusters                      active    
+75   DevOps                           active    
+80   CEO_BranchMgr                    active    Fa0/1
+99   Management                       active    Fa0/3, Fa0/4, Fa0/5, Fa0/6
+                                                Fa0/7, Fa0/8, Fa0/9, Fa0/10
+                                                Fa0/11, Fa0/12, Fa0/13, Fa0/14
+                                                Fa0/15, Fa0/16, Fa0/17, Fa0/18
+                                                Fa0/19, Fa0/21, Fa0/22, Fa0/23
+                                                Gig0/1, Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active 
+
+Tokyo_F2_SRV:
+-------------------------------------------------
+dhcp szolgáltatás van rajta
+dns www.mirai.jp
+iot szerver az ez: 10.10.10.254 Admin FjurDzKg!*fr?vV%
+pools:
+vlan30_office gateway 10.10.30.1(router cime) dns szerver 10.10.10.254(srv cime) start ip 10.10.30.10 255.255.255.0 max user 100
+vlan100_guest gateway 10.10.100.1(router cime) dns szerver 1.1.1.1(az ips szerver cime ez szimulálja az internetet) start ip 10.10.100.10 255.255.255.0 max user 100
+vlan75_DevOps gateway 10.10.75.1(router cime) dns szerver 10.10.10.254(srv cime) start ip 10.10.75.10 255.255.255.0 max user 100
+vlan15_IoT gateway 10.10.15.1(router cime) dns szerver 10.10.10.254(srv cime) start ip 10.10.15.10 255.255.255.0 max user 20
+
+Nagoya:
+============
+Nagoya_F1_R:
+----------------------------------------------------
+Building configuration...
+
+Current configuration : 5786 bytes
+!
+version 15.4
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Nagoya_F1_R
+!
+!
+!
+enable secret 5 $1$mERr$Vn4XrH4dy40ROkM2dVSyo.
+!
+!
+!
+!
+!
+!
+no ip cef
+no ipv6 cef
+!
+!
+!
+username Admin secret 5 $1$mERr$FZoHnoT2dImhSuWKiIZxX.
+!
+!
+crypto isakmp policy 10
+ encr aes 256
+ authentication pre-share
+ group 5
+!
+crypto isakmp key O2Y4DAIvT0GS address 172.16.0.1
+crypto isakmp key 8LN23rjuVRJv address 172.16.0.33
+!
+!
+!
+crypto ipsec transform-set VPNSET esp-aes 256 esp-sha-hmac
+!
+crypto map NAGOYA_MAP 10 ipsec-isakmp 
+ set peer 172.16.0.1
+ set transform-set VPNSET 
+ match address 101
+!
+crypto map NAGOYA_MAP 20 ipsec-isakmp 
+ set peer 172.16.0.33
+ set transform-set VPNSET 
+ match address 102
+!
+!
+!
+!
+!
+!
+ip domain-name MirAI.jp
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface Tunnel20
+ ip address 10.100.2.2 255.255.255.252
+ mtu 1476
+ tunnel source GigabitEthernet0/0/2
+ tunnel destination 172.16.0.1
+!
+!
+interface Tunnel30
+ ip address 10.100.3.2 255.255.255.252
+ mtu 1476
+ tunnel source GigabitEthernet0/0/2
+ tunnel destination 172.16.0.33
+!
+!
+interface GigabitEthernet0/0/0
+ description Link_to_Nagoya_F2
+ media-type sfp
+ ip address 200.200.1.9 255.255.255.252
+!
+interface GigabitEthernet0/0/1
+ no ip address
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0/1.10
+ description Link_to_Nagoya_F1_MSW
+ encapsulation dot1Q 10
+ ip address 10.20.10.2 255.255.255.0
+ standby 1 ip 10.20.10.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.20
+ description Link_to_Nagoya_F1_MSW
+ encapsulation dot1Q 20
+ ip address 10.20.20.2 255.255.255.0
+ standby 1 ip 10.20.20.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.30
+ description Link_to_Nagoya_F1_MSW
+ encapsulation dot1Q 30
+ ip address 10.20.30.2 255.255.255.0
+ ip helper-address 10.20.10.254
+ standby 1 ip 10.20.30.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.40
+ description Link_to_Nagoya_F1_MSW
+ encapsulation dot1Q 40
+ ip address 10.20.40.2 255.255.255.0
+ ip access-group INTERNAL_SRV_PROTECT in
+ standby 1 ip 10.20.40.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.50
+ description Link_to_Nagoya_F1_MSW
+ encapsulation dot1Q 50
+ ip address 10.20.50.2 255.255.255.0
+ ip helper-address 10.20.10.254
+ ip access-group SCHOOL_RESTRICT in
+ standby 1 ip 10.20.50.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.60
+ description Link_to_Nagoya_F1_MSW
+ encapsulation dot1Q 60
+ ip address 10.20.60.2 255.255.255.0
+ ip helper-address 10.20.10.254
+ ip access-group SCHOOL_RESTRICT in
+ standby 1 ip 10.20.60.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.80
+ description Link_to_Nagoya_F1_MSW
+ encapsulation dot1Q 80
+ ip address 10.20.80.2 255.255.255.0
+ standby 1 ip 10.20.80.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.99
+ description Link_to_Nagoya_F1_MSW
+ encapsulation dot1Q 99
+ ip address 10.20.99.2 255.255.255.0
+ standby 1 ip 10.20.99.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.100
+ description Link_to_Nagoya_F1_MSW
+ encapsulation dot1Q 100
+ ip address 10.20.100.2 255.255.255.0
+ ip helper-address 10.20.10.254
+ ip access-group GUEST_RESTRICT in
+ standby 1 ip 10.20.100.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/2
+ ip address 172.16.0.17 255.255.255.240
+ ip nat outside
+ crypto map NAGOYA_MAP
+!
+interface Serial0/1/0
+ description Link_to_Tokyo_F2
+ ip address 200.200.1.6 255.255.255.252
+ clock rate 2000000
+!
+interface Serial0/1/1
+ no ip address
+ clock rate 2000000
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 2.2.2.1
+ log-adjacency-changes
+ network 200.200.1.4 0.0.0.3 area 0
+ network 200.200.1.8 0.0.0.3 area 0
+ network 10.20.10.0 0.0.0.255 area 0
+ network 10.20.20.0 0.0.0.255 area 0
+ network 10.20.30.0 0.0.0.255 area 0
+ network 10.20.40.0 0.0.0.255 area 0
+ network 10.20.50.0 0.0.0.255 area 0
+ network 10.20.60.0 0.0.0.255 area 0
+ network 10.20.100.0 0.0.0.255 area 0
+ network 10.20.99.0 0.0.0.255 area 0
+ network 10.20.80.0 0.0.0.255 area 0
+ network 10.100.2.0 0.0.0.3 area 0
+ network 10.100.3.0 0.0.0.3 area 0
+ default-information originate
+!
+ip nat inside source list 1 interface GigabitEthernet0/0/2 overload
+ip classless
+ip route 0.0.0.0 0.0.0.0 172.16.0.18 
+!
+ip flow-export version 9
+!
+!
+access-list 1 permit 10.20.0.0 0.0.255.255
+access-list 101 permit gre host 172.16.0.17 host 172.16.0.1
+access-list 102 permit gre host 172.16.0.17 host 172.16.0.33
+ip access-list extended GUEST_RESTRICT
+ permit udp any host 1.1.1.1 eq domain
+ permit tcp any host 1.1.1.1 eq www
+ permit tcp any host 1.1.1.1 eq 443
+ permit ip any host 8.8.8.8
+ deny ip any 10.0.0.0 0.255.255.255
+ permit ip any any
+ip access-list extended INTERNAL_SRV_PROTECT
+ permit udp any host 10.20.10.254 eq domain
+ permit udp any host 10.20.10.254 eq bootps
+ permit udp any host 10.20.10.254 eq bootpc
+ deny ip any host 10.20.10.254
+ permit ip any any
+ip access-list extended SCHOOL_RESTRICT
+ permit udp any host 10.20.10.254 eq domain
+ permit udp any host 10.20.10.254 eq bootps
+ permit udp any host 10.20.10.254 eq bootpc
+ permit tcp any host 10.20.10.254 eq www
+ permit tcp any host 10.20.10.254 eq 443
+ permit udp any host 1.1.1.1 eq domain
+ permit ip any host 8.8.8.8
+ deny ip any 10.0.0.0 0.255.255.255
+ permit ip any any
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+line con 0
+ password 7 08151A464C4A22114B353D167E
+ logging synchronous
+ login local
+!
+line aux 0
+!
+line vty 0 4
+ password 7 080C194C43413D14404820147D
+ login local
+ transport input ssh
+!
+!
+!
+end
+
+Nagoya_F2_R:
+-----------------------------------------------------
+Building configuration...
+
+Current configuration : 4863 bytes
+!
+version 15.4
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Nagoya_F2_R
+!
+!
+!
+enable secret 5 $1$mERr$irxJAt73JGgTyV.IkLoSV.
+!
+!
+!
+!
+!
+!
+no ip cef
+no ipv6 cef
+!
+!
+!
+username Admin secret 5 $1$mERr$pa9aD806Jv066j8x4Zq53/
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip domain-name MirAI.jp
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0/0
+ description Link_to_Nagoya_F1
+ media-type sfp
+ ip address 200.200.1.10 255.255.255.252
+!
+interface GigabitEthernet0/0/1
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0/1.10
+ description Link_to_Nagoya_F2_MSW
+ encapsulation dot1Q 10
+ ip address 10.20.10.3 255.255.255.0
+ standby 1 ip 10.20.10.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.20
+ description Link_to_Nagoya_F2_MSW
+ encapsulation dot1Q 20
+ ip address 10.20.20.3 255.255.255.0
+ standby 1 ip 10.20.20.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.30
+ description Link_to_Nagoya_F2_MSW
+ encapsulation dot1Q 30
+ ip address 10.20.30.3 255.255.255.0
+ ip helper-address 10.20.10.254
+ standby 1 ip 10.20.30.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.40
+ description Link_to_Nagoya_F2_MSW
+ encapsulation dot1Q 40
+ ip address 10.20.40.3 255.255.255.0
+ ip access-group INTERNAL_SRV_PROTECT in
+ standby 1 ip 10.20.40.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.50
+ description Link_to_Nagoya_F2_MSW
+ encapsulation dot1Q 50
+ ip address 10.20.50.3 255.255.255.0
+ ip helper-address 10.20.10.254
+ ip access-group SCHOOL_RESTRICT in
+ standby 1 ip 10.20.50.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.60
+ description Link_to_Nagoya_F2_MSW
+ encapsulation dot1Q 60
+ ip address 10.20.60.3 255.255.255.0
+ ip helper-address 10.20.10.254
+ ip access-group SCHOOL_RESTRICT in
+ standby 1 ip 10.20.60.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.80
+ description Link_to_Nagoya_F2_MSW
+ encapsulation dot1Q 80
+ ip address 10.20.80.3 255.255.255.0
+ standby 1 ip 10.20.80.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.99
+ description Link_to_Nagoya_F2_MSW
+ encapsulation dot1Q 99
+ ip address 10.20.99.3 255.255.255.0
+ standby 1 ip 10.20.99.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.100
+ description Link_to_Nagoya_F2_MSW
+ encapsulation dot1Q 100
+ ip address 10.20.100.3 255.255.255.0
+ ip helper-address 10.20.10.254
+ ip access-group GUEST_RESTRICT in
+ standby 1 ip 10.20.100.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/2
+ no ip address
+ shutdown
+!
+interface Serial0/1/0
+ description Link_to_Osaka_F2
+ ip address 200.200.1.13 255.255.255.252
+ clock rate 2000000
+!
+interface Serial0/1/1
+ no ip address
+ clock rate 2000000
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 2.2.2.2
+ log-adjacency-changes
+ network 200.200.1.8 0.0.0.3 area 0
+ network 200.200.1.12 0.0.0.3 area 0
+ network 10.20.10.0 0.0.0.255 area 0
+ network 10.20.20.0 0.0.0.255 area 0
+ network 10.20.30.0 0.0.0.255 area 0
+ network 10.20.40.0 0.0.0.255 area 0
+ network 10.20.50.0 0.0.0.255 area 0
+ network 10.20.60.0 0.0.0.255 area 0
+ network 10.20.100.0 0.0.0.255 area 0
+ network 10.20.99.0 0.0.0.255 area 0
+ network 10.20.80.0 0.0.0.255 area 0
+ default-information originate
+!
+ip classless
+!
+ip flow-export version 9
+!
+!
+ip access-list extended GUEST_RESTRICT
+ permit udp any host 1.1.1.1 eq domain
+ permit tcp any host 1.1.1.1 eq www
+ permit tcp any host 1.1.1.1 eq 443
+ permit ip any host 8.8.8.8
+ deny ip any 10.0.0.0 0.255.255.255
+ permit ip any any
+ip access-list extended INTERNAL_SRV_PROTECT
+ permit udp any host 10.20.10.254 eq domain
+ permit udp any host 10.20.10.254 eq bootps
+ permit udp any host 10.20.10.254 eq bootpc
+ deny ip any host 10.20.10.254
+ permit ip any any
+ip access-list extended SCHOOL_RESTRICT
+ permit udp any host 10.20.10.254 eq domain
+ permit udp any host 10.20.10.254 eq bootps
+ permit udp any host 10.20.10.254 eq bootpc
+ permit tcp any host 10.20.10.254 eq www
+ permit tcp any host 10.20.10.254 eq 443
+ permit udp any host 1.1.1.1 eq domain
+ permit ip any host 8.8.8.8
+ deny ip any 10.0.0.0 0.255.255.255
+ permit ip any any
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+line con 0
+ password 7 08111A464C4B22114B3538167E
+ logging synchronous
+ login local
+!
+line aux 0
+!
+line vty 0 4
+ password 7 0815194C434E3D144148201472
+ login local
+ transport input ssh
+!
+!
+!
+end
+
+Nagoya_F1_MSW:
+---------------------------------------------------
+Building configuration...
+
+Current configuration : 4087 bytes
+!
+version 12.2(37)SE1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Nagoya_F1_MSW
+!
+!
+no profinet
+enable secret 5 $1$mERr$.SCNksfjU5S8j6R6YrZOG.
+!
+!
+!
+!
+!
+!
+!
+!
+username Admin secret 5 $1$mERr$m9aCpHnkgEQU541QzQBu7/
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip domain-name MirAI.jp
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 1 priority 4096
+!
+!
+!
+!
+!
+!
+interface Port-channel1
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/1
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/2
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/3
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/4
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface GigabitEthernet0/2
+ switchport access vlan 100
+ switchport mode access
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ mac-address 0002.4adc.7701
+ ip address 10.20.99.4 255.255.255.0
+!
+ip default-gateway 10.20.99.1
+ip classless
+!
+ip flow-export version 9
+!
+!
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+!
+line con 0
+ password 7 08151A464C4A22114B353B1D78
+ logging synchronous
+ login local
+!
+line aux 0
+!
+line vty 0 4
+ password 7 080C1E40434C3D144648201472
+ login local
+ transport input ssh
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+20   Admin                            active    
+30   Office                           active    
+40   Printers                         active    
+50   Student                          active    
+60   Teacher                          active    
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/5, Fa0/6, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/10, Fa0/11, Fa0/12
+                                                Fa0/13, Fa0/14, Fa0/15, Fa0/16
+                                                Fa0/17, Fa0/18, Fa0/19, Fa0/20
+                                                Fa0/21
+100  Guest                            active    Gig0/2
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active 
+
+Nagoya_F2_MSW:
+-----------------------------------------------------
+Building configuration...
+
+Current configuration : 4063 bytes
+!
+version 12.2(37)SE1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Nagoya_F2_MSW
+!
+!
+no profinet
+enable secret 5 $1$mERr$ybPeivxTdG6IfUi7XItA31
+!
+!
+!
+!
+!
+!
+!
+!
+username Admin secret 5 $1$mERr$JETk48fZftUGvDjoA6fLq/
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip domain-name MirAI.jp
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 1 priority 4096
+!
+!
+!
+!
+!
+!
+interface Port-channel1
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/1
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/2
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/3
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/4
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport trunk native vlan 99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ mac-address 0001.97a4.4c01
+ ip address 10.20.99.5 255.255.255.0
+!
+ip default-gateway 10.20.99.1
+ip classless
+!
+ip flow-export version 9
+!
+!
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+!
+line con 0
+ password 7 080319494C4A37114A3538077B
+ logging synchronous
+ login local
+!
+line aux 0
+!
+line vty 0 4
+ password 7 080A1556434F2114464822147D
+ login local
+ transport input ssh
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+20   Admin                            active    
+30   Office                           active    
+40   Printers                         active    
+50   Student                          active    
+60   Teacher                          active    
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/5, Fa0/6, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/10, Fa0/11, Fa0/12
+                                                Fa0/13, Fa0/14, Fa0/15, Fa0/16
+                                                Fa0/17, Fa0/18, Fa0/19, Fa0/20
+                                                Fa0/21, Fa0/22, Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active 
+
+
+Nagoya_F1_SW1:
+---------------------------------------------------
+Building configuration...
+
+Current configuration : 3885 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Nagoya_F1_SW1
+!
+enable secret 5 $1$mERr$.jUsVrKO8ZLhgDaeWHzjd0
+!
+!
+!
+ip domain-name MirAI.jp
+!
+username Admin secret 5 $1$mERr$./edFGNHBoejSB4zXypl80
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 50
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00D0.BAA1.4A09
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/2
+ switchport access vlan 60
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0060.4728.6078
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.20.99.6 255.255.255.0
+!
+ip default-gateway 10.20.99.1
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+line con 0
+ password 7 08031A464C4A22114A353B1E7B
+ logging synchronous
+ login local
+!
+line vty 0 4
+ password 7 080C1E454F403D14464120147F
+ login local
+ transport input ssh
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+20   Admin                            active    
+30   Office                           active    
+40   Printers                         active    
+50   Student                          active    Fa0/1
+60   Teacher                          active    Fa0/2
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/3, Fa0/4, Fa0/5, Fa0/6
+                                                Fa0/7, Fa0/8, Fa0/9, Fa0/10
+                                                Fa0/11, Fa0/12, Fa0/13, Fa0/14
+                                                Fa0/15, Fa0/16, Fa0/17, Fa0/18
+                                                Fa0/19, Fa0/20, Fa0/21, Fa0/22
+                                                Gig0/1, Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active 
+
+
+Nagoya_F1_SW2:
+------------------------------------------------------
+Building configuration...
+
+Current configuration : 3880 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Nagoya_F1_SW2
+!
+enable secret 5 $1$mERr$M6YQ5M9uVa/TvslcCggMO/
+!
+!
+!
+ip domain-name MirAI.jp
+!
+username Admin secret 5 $1$mERr$Ml2NjMIqfBgBSSPdL/tHt.
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 50
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0090.0CA1.CE2E
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/2
+ switchport access vlan 60
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00D0.D3DC.AEB6
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.20.99.7 255.255.255.0
+!
+ip default-gateway 10.20.99.1
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+line con 0
+ password 7 0811195F4C4A37114B352B1D7C
+ logging synchronous
+ login local
+!
+line vty 0 4
+ password 7 08151B544F4B3D144641270872
+ login local
+ transport input ssh
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+20   Admin                            active    
+30   Office                           active    
+40   Printers                         active    
+50   Student                          active    Fa0/1
+60   Teacher                          active    Fa0/2
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/3, Fa0/4, Fa0/5, Fa0/6
+                                                Fa0/7, Fa0/8, Fa0/9, Fa0/10
+                                                Fa0/11, Fa0/12, Fa0/13, Fa0/14
+                                                Fa0/15, Fa0/16, Fa0/17, Fa0/18
+                                                Fa0/19, Fa0/20, Fa0/21, Gig0/1
+                                                Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active  
+
+Nagoya_F1_SW3:
+------------------------------------------------------
+Building configuration...
+
+Current configuration : 4109 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Nagoya_F1_SW3
+!
+enable secret 5 $1$mERr$5yfdPSw4/SPMygACjhF3J0
+!
+!
+!
+ip domain-name MirAI.jp
+!
+username Admin secret 5 $1$mERr$9KfrK04TWjhbxtZvagZci0
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00E0.8F9A.277C
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/2
+ switchport access vlan 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00D0.BA76.1421
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ switchport access vlan 40
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0010.11CC.0E68
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/23
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.20.99.8 255.255.255.0
+!
+ip default-gateway 10.20.99.1
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+line con 0
+ password 7 0811155F4C4A371144352B1D7B
+ logging synchronous
+ login local
+!
+line vty 0 4
+ password 7 081519544F413D1446413A0A78
+ login local
+ transport input ssh
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+20   Admin                            active    
+30   Office                           active    Fa0/1, Fa0/2
+40   Printers                         active    Fa0/3
+50   Student                          active    
+60   Teacher                          active    
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/4, Fa0/5, Fa0/6, Fa0/7
+                                                Fa0/8, Fa0/9, Fa0/10, Fa0/11
+                                                Fa0/12, Fa0/13, Fa0/14, Fa0/15
+                                                Fa0/16, Fa0/17, Fa0/18, Fa0/19
+                                                Fa0/20, Fa0/21, Fa0/23, Gig0/1
+                                                Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active    
+
+
+Nagoya_F2_SW1:
+--------------------------------------------------
+Building configuration...
+
+Current configuration : 3884 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Nagoya_F2_SW1
+!
+enable secret 5 $1$mERr$1j78BnP5ZX4pwmYpZxa/e.
+!
+!
+!
+ip domain-name MirAI.jp
+!
+username Admin secret 5 $1$mERr$otBnYIaDTitEAHJnc7ANZ1
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+spanning-tree vlan 1 priority 8192
+!
+interface FastEthernet0/1
+ switchport access vlan 80
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0090.2BEC.D881
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/2
+ switchport access vlan 40
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 000C.CF3D.768B
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.20.99.9 255.255.255.0
+!
+ip default-gateway 10.20.99.1
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+line con 0
+ password 7 08131A464A4B220E46413A1E7B
+ logging synchronous
+ login local
+!
+line vty 0 4
+ password 7 080C14404C4C3D14413520147D
+ login local
+ transport input ssh
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+20   Admin                            active    
+30   Office                           active    
+40   Printers                         active    Fa0/2
+50   Student                          active    
+60   Teacher                          active    
+80   CEO_BranchMgr                    active    Fa0/1
+99   Management                       active    Fa0/3, Fa0/4, Fa0/5, Fa0/6
+                                                Fa0/7, Fa0/8, Fa0/9, Fa0/10
+                                                Fa0/11, Fa0/12, Fa0/13, Fa0/14
+                                                Fa0/15, Fa0/16, Fa0/17, Fa0/18
+                                                Fa0/19, Fa0/20, Fa0/21, Fa0/22
+                                                Gig0/1, Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active  
+
+
+Nagoya_F2_SW2:
+--------------------------------------------------
+Building configuration...
+
+Current configuration : 3850 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Nagoya_F2_SW2
+!
+enable secret 5 $1$mERr$AEpbYK2NSxZVlszU5Z1/t.
+!
+!
+!
+ip domain-name MirAI.jp
+!
+username Admin secret 5 $1$mERr$kGKfWzXoqB17.np.5nhRb.
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 20
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00D0.D32A.E5B6
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/2
+ switchport access vlan 10
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0001.437B.05C1
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.20.99.10 255.255.255.0
+!
+ip default-gateway 10.20.99.1
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+line con 0
+ password 7 08151B464C4B22114B353E167C
+ logging synchronous
+ login local
+!
+line vty 0 4
+ password 7 080C1F4C434F3D144748201472
+ login local
+ transport input ssh
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    Fa0/2
+20   Admin                            active    Fa0/1
+30   Office                           active    
+40   Printers                         active    
+50   Student                          active    
+60   Teacher                          active    
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/3, Fa0/4, Fa0/5, Fa0/6
+                                                Fa0/7, Fa0/8, Fa0/9, Fa0/10
+                                                Fa0/11, Fa0/12, Fa0/13, Fa0/14
+                                                Fa0/15, Fa0/16, Fa0/17, Fa0/18
+                                                Fa0/19, Fa0/20, Fa0/21, Fa0/22
+                                                Gig0/1, Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active 
+
+
+Nagoya_F2_SRV:
+-------------------------------------------------
+dhcp szolgáltatás van rajta
+dns www.mirai.jp
+pools:
+vlan30_office gateway 10.20.30.1(router cime) dns szerver 10.20.10.254(srv cime) start ip 10.20.30.10 255.255.255.0 max user 100
+vlan100_guest gateway 10.20.100.1(router cime) dns szerver 1.1.1.1(az ips szerver cime ez szimulálja az internetet) start ip 10.20.100.10 255.255.255.0 max user 100
+vlan50_student gateway 10.20.50.1(router cime) dns szerver 10.20.10.254(srv cime) start ip 10.20.50.10 255.255.255.0 max user 100
+vlan60_teacher gateway 10.20.60.1(router cime) dns szerver 10.20.10.254(srv cime) start ip 10.20.60.10 255.255.255.0 max user 100
+
+
+Oszaka:
+============
+
+Osaka_F1_R:
+----------------------------------------------------
+Building configuration...
+
+Current configuration : 5669 bytes
+!
+version 15.4
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Osaka_F1_R
+!
+!
+!
+enable secret 5 $1$mERr$IIGwBA92lndFh.ENlx6dQ1
+!
+!
+!
+!
+!
+!
+no ip cef
+ipv6 unicast-routing
+!
+no ipv6 cef
+!
+ipv6 dhcp pool POOL_VLAN30
+ address prefix 2001:DB8:ACAD:30::/64 lifetime 172800 86400
+ domain-name MirAI.jp
+!
+ipv6 dhcp pool POOL_VLAN100
+ address prefix 2001:DB8:ACAD:100::/64 lifetime 172800 86400
+ domain-name MirAI.jp
+!
+!
+!
+username Admin secret 5 $1$mERr$t1tQ8NirHrZ4VLLu3wc64.
+!
+!
+crypto isakmp policy 10
+ encr aes 256
+ authentication pre-share
+ group 5
+!
+crypto isakmp key oFNO083QxoM1 address 172.16.0.1
+crypto isakmp key 8LN23rjuVRJv address 172.16.0.17
+!
+!
+!
+crypto ipsec transform-set VPNSET esp-aes 256 esp-sha-hmac
+!
+crypto map OSAKA_MAP 10 ipsec-isakmp 
+ set peer 172.16.0.1
+ set transform-set VPNSET 
+ match address 101
+!
+crypto map OSAKA_MAP 20 ipsec-isakmp 
+ set peer 172.16.0.17
+ set transform-set VPNSET 
+ match address 102
+!
+!
+!
+!
+!
+!
+ip domain-name MirAI.jp
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface Tunnel10
+ ip address 10.100.1.2 255.255.255.252
+ mtu 1476
+ tunnel source GigabitEthernet0/0/2
+ tunnel destination 172.16.0.1
+!
+!
+interface Tunnel30
+ ip address 10.100.3.1 255.255.255.252
+ mtu 1476
+ tunnel source GigabitEthernet0/0/2
+ tunnel destination 172.16.0.17
+!
+!
+interface GigabitEthernet0/0/0
+ description Link_to_Osaka_F2
+ media-type sfp
+ ip address 200.200.1.17 255.255.255.252
+!
+interface GigabitEthernet0/0/1
+ no ip address
+ ip nat inside
+ duplex auto
+ speed auto
+ crypto map OSAKA_MAP
+!
+interface GigabitEthernet0/0/1.10
+ description Link_to_Osaka_F1_MSW
+ encapsulation dot1Q 10
+ ip address 10.30.10.2 255.255.255.0
+ ipv6 address FE80::1 link-local
+ ipv6 address 2001:DB8:ACAD:10::1/64
+ standby 1 ip 10.30.10.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.20
+ description Link_to_Osaka_F1_MSW
+ encapsulation dot1Q 20
+ ip address 10.30.20.2 255.255.255.0
+ ipv6 address FE80::2 link-local
+ ipv6 address 2001:DB8:ACAD:20::1/64
+ standby 1 ip 10.30.20.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.30
+ description Link_to_Osaka_F1_MSW
+ encapsulation dot1Q 30
+ ip address 10.30.30.2 255.255.255.0
+ ip helper-address 10.30.10.254
+ ipv6 address FE80::3 link-local
+ ipv6 address 2001:DB8:ACAD:30::1/64
+ ipv6 dhcp server POOL_VLAN30
+ standby 1 ip 10.30.30.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.40
+ description Link_to_Osaka_F1_MSW
+ encapsulation dot1Q 40
+ ip address 10.30.40.2 255.255.255.0
+ ip access-group INTERNAL_SRV_PROTECT in
+ ipv6 address FE80::4 link-local
+ ipv6 address 2001:DB8:ACAD:40::1/64
+ standby 1 ip 10.30.40.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.80
+ description Link_to_Osaka_F1_MSW
+ encapsulation dot1Q 80
+ ip address 10.30.80.2 255.255.255.0
+ ipv6 address FE80::8 link-local
+ ipv6 address 2001:DB8:ACAD:80::1/64
+ standby 1 ip 10.30.80.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.99
+ description Link_to_Osaka_F1_MSW
+ encapsulation dot1Q 99
+ ip address 10.30.99.2 255.255.255.0
+ ipv6 address FE80::99 link-local
+ ipv6 address 2001:DB8:ACAD:99::1/64
+ standby 1 ip 10.30.99.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.100
+ description Link_to_Osaka_F1_MSW
+ encapsulation dot1Q 100
+ ip address 10.30.100.2 255.255.255.0
+ ip helper-address 10.30.10.254
+ ip access-group GUEST_RESTRICT in
+ ipv6 address FE80::10 link-local
+ ipv6 address 2001:DB8:ACAD:100::1/64
+ ipv6 dhcp server POOL_VLAN100
+ standby 1 ip 10.30.100.1
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/2
+ description Internet_WAN
+ ip address 172.16.0.33 255.255.255.240
+ ip nat outside
+ crypto map OSAKA_MAP
+!
+interface Serial0/1/0
+ description Link_to_Tokyo_F1
+ ip address 200.200.1.22 255.255.255.252
+!
+interface Serial0/1/1
+ no ip address
+ clock rate 2000000
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 3.3.3.1
+ log-adjacency-changes
+ network 200.200.1.16 0.0.0.3 area 0
+ network 200.200.1.20 0.0.0.3 area 0
+ network 10.30.10.0 0.0.0.255 area 0
+ network 10.30.20.0 0.0.0.255 area 0
+ network 10.30.30.0 0.0.0.255 area 0
+ network 10.30.40.0 0.0.0.255 area 0
+ network 10.30.80.0 0.0.0.255 area 0
+ network 10.30.99.0 0.0.0.255 area 0
+ network 10.30.100.0 0.0.0.255 area 0
+ network 10.100.1.0 0.0.0.3 area 0
+ network 10.100.3.0 0.0.0.3 area 0
+ default-information originate
+!
+ip nat inside source list 1 interface GigabitEthernet0/0/2 overload
+ip classless
+ip route 0.0.0.0 0.0.0.0 172.16.0.34 
+!
+ip flow-export version 9
+!
+!
+access-list 1 permit 10.30.0.0 0.0.255.255
+access-list 101 permit gre host 172.16.0.33 host 172.16.0.1
+access-list 102 permit gre host 172.16.0.33 host 172.16.0.17
+ip access-list extended GUEST_RESTRICT
+ permit udp any host 1.1.1.1 eq domain
+ permit tcp any host 1.1.1.1 eq www
+ permit tcp any host 1.1.1.1 eq 443
+ permit ip any host 8.8.8.8
+ deny ip any 10.0.0.0 0.255.255.255
+ permit ip any any
+ip access-list extended INTERNAL_SRV_PROTECT
+ permit udp any host 10.30.10.254 eq domain
+ permit udp any host 10.30.10.254 eq bootps
+ permit udp any host 10.30.10.254 eq bootpc
+ deny ip any host 10.30.10.254
+ permit ip any any
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+line con 0
+ password 7 08111A464C4B22114B353B077E
+ logging synchronous
+ login local
+!
+line aux 0
+!
+line vty 0 4
+ password 7 080D194C434E3D144148211472
+ login local
+ transport input ssh
+!
+!
+!
+end
+
+
+Osaka_F2_R:
+----------------------------------------------------
+
+Building configuration...
+
+Current configuration : 4672 bytes
+!
+version 15.4
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Osaka_F2_R
+!
+!
+!
+enable secret 5 $1$mERr$bUh7xyfrDyqIgkoNjSE83/
+!
+!
+!
+!
+!
+!
+no ip cef
+ipv6 unicast-routing
+!
+no ipv6 cef
+!
+ipv6 dhcp pool POOL_VLAN30
+ address prefix 2001:DB8:ACAD:30::/64 lifetime 172800 86400
+ domain-name MirAI.jp
+!
+ipv6 dhcp pool POOL_VLAN100
+ address prefix 2001:DB8:ACAD:100::/64 lifetime 172800 86400
+ domain-name MirAI.jp
+!
+!
+!
+username Admin secret 5 $1$mERr$Ip.Ewt9TVBmGxj9urZqfU/
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip domain-name MirAI.jp
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0/0
+ description Link_to_Osaka_F1
+ media-type sfp
+ ip address 200.200.1.18 255.255.255.252
+!
+interface GigabitEthernet0/0/1
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0/1.10
+ description Link_to_Osaka_F2_MSW
+ encapsulation dot1Q 10
+ ip address 10.30.10.3 255.255.255.0
+ ipv6 address FE80::1 link-local
+ ipv6 address 2001:DB8:ACAD:10::2/64
+ standby 1 ip 10.30.10.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.20
+ description Link_to_Osaka_F2_MSW
+ encapsulation dot1Q 20
+ ip address 10.30.20.3 255.255.255.0
+ ipv6 address FE80::2 link-local
+ ipv6 address 2001:DB8:ACAD:20::2/64
+ standby 1 ip 10.30.20.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.30
+ description Link_to_Osaka_F2_MSW
+ encapsulation dot1Q 30
+ ip address 10.30.30.3 255.255.255.0
+ ip helper-address 10.30.10.254
+ ipv6 address FE80::3 link-local
+ ipv6 address 2001:DB8:ACAD:30::2/64
+ ipv6 nd managed-config-flag
+ ipv6 dhcp server POOL_VLAN30
+ standby 1 ip 10.30.30.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.40
+ description Link_to_Osaka_F2_MSW
+ encapsulation dot1Q 40
+ ip address 10.30.40.3 255.255.255.0
+ ip access-group INTERNAL_SRV_PROTECT in
+ ipv6 address FE80::4 link-local
+ ipv6 address 2001:DB8:ACAD:40::2/64
+ standby 1 ip 10.30.40.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.80
+ description Link_to_Osaka_F2_MSW
+ encapsulation dot1Q 80
+ ip address 10.30.80.3 255.255.255.0
+ ipv6 address FE80::8 link-local
+ ipv6 address 2001:DB8:ACAD:80::2/64
+ standby 1 ip 10.30.80.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.99
+ description Link_to_Osaka_F2_MSW
+ encapsulation dot1Q 99
+ ip address 10.30.99.3 255.255.255.0
+ ipv6 address FE80::99 link-local
+ ipv6 address 2001:DB8:ACAD:99::2/64
+ standby 1 ip 10.30.99.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/1.100
+ description Link_to_Osaka_F2_MSW
+ encapsulation dot1Q 100
+ ip address 10.30.100.3 255.255.255.0
+ ip helper-address 10.30.10.254
+ ip access-group GUEST_RESTRICT in
+ ipv6 address FE80::10 link-local
+ ipv6 address 2001:DB8:ACAD:100::2/64
+ ipv6 nd managed-config-flag
+ ipv6 dhcp server POOL_VLAN100
+ standby 1 ip 10.30.100.1
+ standby 1 priority 110
+ standby 1 preempt
+!
+interface GigabitEthernet0/0/2
+ no ip address
+ shutdown
+!
+interface Serial0/1/0
+ description Link_to_Nagoya_F2
+ ip address 200.200.1.14 255.255.255.252
+!
+interface Serial0/1/1
+ no ip address
+ clock rate 2000000
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 3.3.3.2
+ log-adjacency-changes
+ network 200.200.1.12 0.0.0.3 area 0
+ network 200.200.1.16 0.0.0.3 area 0
+ network 10.30.10.0 0.0.0.255 area 0
+ network 10.30.20.0 0.0.0.255 area 0
+ network 10.30.30.0 0.0.0.255 area 0
+ network 10.30.40.0 0.0.0.255 area 0
+ network 10.30.80.0 0.0.0.255 area 0
+ network 10.30.100.0 0.0.0.255 area 0
+ default-information originate
+!
+ip classless
+!
+ip flow-export version 9
+!
+!
+ip access-list extended GUEST_RESTRICT
+ permit udp any host 1.1.1.1 eq domain
+ permit tcp any host 1.1.1.1 eq www
+ permit tcp any host 1.1.1.1 eq 443
+ permit ip any host 8.8.8.8
+ deny ip any 10.0.0.0 0.255.255.255
+ permit ip any any
+ip access-list extended INTERNAL_SRV_PROTECT
+ permit udp any host 10.30.10.254 eq domain
+ permit udp any host 10.30.10.254 eq bootps
+ permit udp any host 10.30.10.254 eq bootpc
+ deny ip any host 10.30.10.254
+ permit ip any any
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+line con 0
+ password 7 08151A464C4D22114B353A1D78
+ logging synchronous
+ login local
+!
+line aux 0
+!
+line vty 0 4
+ password 7 080D1F4C434F3D144048211472
+ login local
+ transport input ssh
+!
+!
+!
+end
+
+Osaka_F1_MSW
+-------------------------------------------
+
+Building configuration...
+
+Current configuration : 4268 bytes
+!
+version 16.3.2
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Osaka_F1_MSW
+!
+!
+no profinet
+enable secret 5 $1$mERr$33eTtUz9FCg73PLfWtreZ1
+!
+!
+!
+!
+!
+!
+no ip cef
+ip routing
+!
+ipv6 unicast-routing
+!
+no ipv6 cef
+!
+!
+!
+username Admin secret 5 $1$mERr$mlkvA1sJESfGAu./d6o0E.
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip domain-name MirAI.jp
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 1 priority 4096
+!
+!
+!
+!
+!
+!
+interface Port-channel1
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/1
+ switchport trunk native vlan 99
+ switchport mode trunk
+ channel-protocol pagp
+ channel-group 1 mode desirable
+!
+interface GigabitEthernet1/0/2
+ switchport trunk native vlan 99
+ switchport mode trunk
+ channel-protocol pagp
+ channel-group 1 mode desirable
+!
+interface GigabitEthernet1/0/3
+ switchport trunk native vlan 99
+ switchport mode trunk
+ channel-protocol pagp
+ channel-group 1 mode desirable
+!
+interface GigabitEthernet1/0/4
+ switchport trunk native vlan 99
+ switchport mode trunk
+ channel-protocol pagp
+ channel-group 1 mode desirable
+!
+interface GigabitEthernet1/0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/10
+ switchport access vlan 100
+ switchport mode access
+ spanning-tree portfast
+!
+interface GigabitEthernet1/0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/20
+ switchport access vlan 99
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/22
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/23
+ switchport access vlan 99
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/24
+ switchport access vlan 99
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet1/1/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/1/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/1/3
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/1/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ mac-address 00d0.bad0.a401
+ ip address 10.30.99.4 255.255.255.0
+ ipv6 address 2001:DB8:ACAD:99::3/64
+!
+ip default-gateway 10.30.99.1
+ip classless
+!
+ip flow-export version 9
+!
+!
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+line con 0
+ password 7 08151A464C4D22114B353A0778
+ logging synchronous
+ login local
+!
+line aux 0
+!
+line vty 0 4
+ password 7 080C1540434B3D14464827147D
+ login local
+ transport input ssh
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+20   Admin                            active    
+30   Office                           active    
+40   Printers                         active    
+80   CEO_BranchMgr                    active    
+99   Management                       active    Gig1/0/5, Gig1/0/6, Gig1/0/7, Gig1/0/8
+                                                Gig1/0/9, Gig1/0/11, Gig1/0/12, Gig1/0/13
+                                                Gig1/0/14, Gig1/0/15, Gig1/0/16, Gig1/0/17
+                                                Gig1/0/18, Gig1/0/19, Gig1/0/21, Gig1/0/22
+                                                Gig1/1/1, Gig1/1/2, Gig1/1/3, Gig1/1/4
+100  Guest                            active    Gig1/0/10
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active    
+
+Osaka_F2_MSW
+-------------------------------------------
+Building configuration...
+
+Current configuration : 4173 bytes
+!
+version 16.3.2
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Oszaka_F2_MSW
+!
+!
+no profinet
+enable secret 5 $1$mERr$ckqgmmWnCFdpKkJA.Y7HU.
+!
+!
+!
+!
+!
+!
+no ip cef
+ip routing
+!
+ipv6 unicast-routing
+!
+no ipv6 cef
+!
+!
+!
+username Admin secret 5 $1$mERr$z8rKHgmG0yT8yH.bvCMyA1
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip domain-name MirAI.jp
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 1 priority 4096
+!
+!
+!
+!
+!
+!
+interface Port-channel1
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/1
+ switchport trunk native vlan 99
+ switchport mode trunk
+ channel-protocol pagp
+ channel-group 1 mode desirable
+!
+interface GigabitEthernet1/0/2
+ switchport trunk native vlan 99
+ switchport mode trunk
+ channel-protocol pagp
+ channel-group 1 mode desirable
+!
+interface GigabitEthernet1/0/3
+ switchport trunk native vlan 99
+ switchport mode trunk
+ channel-protocol pagp
+ channel-group 1 mode desirable
+!
+interface GigabitEthernet1/0/4
+ switchport trunk native vlan 99
+ switchport mode trunk
+ channel-protocol pagp
+ channel-group 1 mode desirable
+!
+interface GigabitEthernet1/0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/20
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/22
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/0/23
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet1/1/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/1/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/1/3
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet1/1/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ mac-address 0060.3ebc.0e01
+ ip address 10.30.99.5 255.255.255.0
+ ipv6 address 2001:DB8:ACAD:99::4/64
+!
+ip default-gateway 10.30.99.1
+ip classless
+!
+ip flow-export version 9
+!
+!
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+line con 0
+ password 7 08151B464C4C22114A353B1D79
+ logging synchronous
+ login local
+!
+line aux 0
+!
+line vty 0 4
+ password 7 080C1F40434F3D144048271473
+ login local
+ transport input ssh
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+20   Admin                            active    
+30   Office                           active    
+40   Printers                         active    
+80   CEO_BranchMgr                    active    
+99   Management                       active    Gig1/0/5, Gig1/0/6, Gig1/0/7, Gig1/0/8
+                                                Gig1/0/9, Gig1/0/10, Gig1/0/11, Gig1/0/12
+                                                Gig1/0/13, Gig1/0/14, Gig1/0/15, Gig1/0/16
+                                                Gig1/0/17, Gig1/0/18, Gig1/0/19, Gig1/0/21
+                                                Gig1/0/22, Gig1/1/1, Gig1/1/2, Gig1/1/3
+                                                Gig1/1/4
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active  
+
+
+Osaka_F1_SW1
+--------------------------------------------
+Building configuration...
+
+Current configuration : 4174 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Osaka_F1_SW1
+!
+ipv6 unicast-routing
+!
+!
+enable secret 5 $1$mERr$6B5Pk8OYG1ungsnagjWkv.
+!
+!
+!
+ip domain-name MirAI.jp
+!
+username Admin secret 5 $1$mERr$.XREbvL5g7Th6iXmmvVbZ.
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00D0.5853.5442
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/2
+ switchport access vlan 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00D0.D33D.1C25
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ switchport access vlan 40
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0002.4A46.C823
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.30.99.6 255.255.255.0
+ ipv6 address 2001:DB8:ACAD:99::5/64
+!
+ip default-gateway 10.30.99.1
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+!
+line con 0
+ password 7 08111A464C4B22114B3538077E
+ logging synchronous
+ login local
+!
+line vty 0 4
+ password 7 080C144C434C3D14414820147D
+ login local
+ transport input ssh
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+1    default                          active    
+10   SRV                              active    
+20   Admin                            active    
+30   Office                           active    Fa0/1, Fa0/2
+40   Printers                         active    Fa0/3
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/4, Fa0/5, Fa0/6, Fa0/7
+                                                Fa0/8, Fa0/9, Fa0/10, Fa0/11
+                                                Fa0/12, Fa0/13, Fa0/14, Fa0/15
+                                                Fa0/16, Fa0/17, Fa0/18, Fa0/19
+                                                Fa0/20, Fa0/21, Fa0/22, Gig0/1
+                                                Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active   
+
+
+Osaka_F1_SW2
+------------------------------------------------
+Building configuration...
+
+Current configuration : 4174 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Osaka_F1_SW2
+!
+ipv6 unicast-routing
+!
+!
+enable secret 5 $1$mERr$42jnPp1W1glri3DMYEPNf.
+!
+!
+!
+ip domain-name MirAI.jp
+!
+username Admin secret 5 $1$mERr$YM6/hQLwS8cS4P7I1RpDG0
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00E0.B09E.93C1
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/2
+ switchport access vlan 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0001.96C2.1169
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ switchport access vlan 40
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0001.427E.54A0
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.30.99.7 255.255.255.0
+ ipv6 address 2001:DB8:ACAD:99::6/64
+!
+ip default-gateway 10.30.99.1
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+!
+line con 0
+ password 7 08131A494C4D2D114A3534107B
+ logging synchronous
+ login local
+!
+line vty 0 4
+ password 7 0815144D4F4C2E13404122147D
+ login local
+ transport input ssh
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+20   Admin                            active    
+30   Office                           active    Fa0/1, Fa0/2
+40   Printers                         active    Fa0/3
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/4, Fa0/5, Fa0/6, Fa0/7
+                                                Fa0/8, Fa0/9, Fa0/10, Fa0/11
+                                                Fa0/12, Fa0/13, Fa0/14, Fa0/15
+                                                Fa0/16, Fa0/17, Fa0/18, Fa0/19
+                                                Fa0/20, Fa0/21, Fa0/22, Gig0/1
+                                                Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active   
+
+
+Osaka_F2_SW1
+-----------------------------------------------------
+Building configuration...
+
+Current configuration : 3914 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Osaka_F2_SW1
+!
+ipv6 unicast-routing
+!
+!
+enable secret 5 $1$mERr$KPr5slYEpReQ8NKOAImNq0
+!
+!
+!
+ip domain-name MirAI.jp
+!
+username Admin secret 5 $1$mERr$IcIbZDv6Zm25/t6AwRtn60
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 80
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0060.2F91.E52E
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/2
+ switchport access vlan 40
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0090.2BE2.074C
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.30.99.8 255.255.255.0
+ ipv6 address 2001:DB8:ACAD:99::7/64
+!
+ip default-gateway 10.30.99.1
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+!
+line con 0
+ password 7 08031A494C4A37114B3536077B
+ logging synchronous
+ login local
+!
+line vty 0 4
+ password 7 080C1E404F412E13464120147D
+ login local
+ transport input ssh
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    
+20   Admin                            active    
+30   Office                           active    
+40   Printers                         active    Fa0/2
+80   CEO_BranchMgr                    active    Fa0/1
+99   Management                       active    Fa0/3, Fa0/4, Fa0/5, Fa0/6
+                                                Fa0/7, Fa0/8, Fa0/9, Fa0/10
+                                                Fa0/11, Fa0/12, Fa0/13, Fa0/14
+                                                Fa0/15, Fa0/16, Fa0/17, Fa0/18
+                                                Fa0/19, Fa0/20, Fa0/21, Fa0/22
+                                                Gig0/1, Gig0/2
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active  
+
+Osaka_F2_SW2
+-------------------------------------------------
+
+Building configuration...
+
+Current configuration : 3914 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname Osaka_F2_SW2
+!
+ipv6 unicast-routing
+!
+!
+enable secret 5 $1$mERr$m10cd/CZf9CDpyJaLV9cG.
+!
+!
+!
+ip domain-name MirAI.jp
+!
+username Admin secret 5 $1$mERr$APkDz5hZjzayOofbivDmk.
+!
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 20
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0006.2A6A.618B
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/2
+ switchport access vlan 10
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00E0.A394.C5BA
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface FastEthernet0/3
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/4
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/5
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/6
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 99
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 99
+ switchport mode access
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.30.99.9 255.255.255.0
+ ipv6 address 2001:DB8:ACAD:99::8/64
+!
+ip default-gateway 10.30.99.1
+!
+banner motd ^C
+
+*****************************************************************
+
+WARNING: UNAUTHORIZED ACCESS TO THIS DEVICE IS STRICTLY PROHIBITED.
+
+All activities on this system are monitored and logged.
+
+Anyone using this system expressly consents to such monitoring.
+
+*****************************************************************
+
+^C
+!
+!
+!
+!
+!
+line con 0
+ password 7 08151A464C4B22114A3534077E
+ logging synchronous
+ login local
+!
+line vty 0 4
+ password 7 080C194C43403613434827147D
+ login local
+ transport input ssh
+line vty 5 15
+ login
+!
+!
+!
+!
+end
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    
+10   SRV                              active    Fa0/2
+20   Admin                            active    Fa0/1
+30   Office                           active    
+40   Printers                         active    
+80   CEO_BranchMgr                    active    
+99   Management                       active    Fa0/3, Fa0/4, Fa0/5, Fa0/6
+                                                Fa0/7, Fa0/8, Fa0/9, Fa0/10
+                                                Fa0/11, Fa0/12, Fa0/13, Fa0/14
+                                                Fa0/15, Fa0/16, Fa0/17, Fa0/18
+                                                Fa0/19, Fa0/20, Fa0/21, Fa0/22
+                                                Gig0/1, Gig0/24:37 PM 3/18/2026
+100  Guest                            active    
+1002 fddi-default                     active    
+1003 token-ring-default               active    
+1004 fddinet-default                  active    
+1005 trnet-default                    active  
+
+Osaka_F2_SRV
+-------------------
+dhcp szolgáltatás van rajta
+a dhcpv6 az a 2 multilayer switchen fut
+dns www.mirai.jp
+pools:
+vlan30_office gateway 10.30.30.1(router cime) dns szerver 10.30.10.254(srv cime) start ip 10.30.30.10 255.255.255.0 max user 100
+vlan100_guest gateway 10.30.100.1(router cime) dns szerver 1.1.1.1(az ips szerver cime ez szimulálja az internetet) start ip 10.30.100.10 255.255.255.0 max user 100
+
+
+
+ISP:
+==================
+a telephelyek ide communikálnak vpan ez keresztül és az internet felé van a NAT is
+itt van egy loopback ami szimulálja az internetet a loopback cime 8.8.8.8 255.255.255.255
+és egy szerver amin van a web szerver(google) a cime 1.1.1.1
